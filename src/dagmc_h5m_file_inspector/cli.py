@@ -56,9 +56,12 @@ def main():
     parser.add_argument(
         "--backend",
         type=str,
-        choices=["h5py", "pymoab"],
+        choices=["h5py", "pyh5m", "pymoab"],
         default="h5py",
-        help="Backend to use for reading h5m files (default: h5py)",
+        help=(
+            "Backend to use for reading h5m files (default: h5py). "
+            "Use 'pyh5m' for the pyh5m drop-in replacement; 'pymoab' is a legacy alias."
+        ),
         required=False,
     )
 

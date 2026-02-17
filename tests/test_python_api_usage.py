@@ -20,7 +20,7 @@ requires_openmc = pytest.mark.skipif(not HAS_OPENMC, reason="openmc not installe
 # ============================================================================
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_volume_and_material_extraction_without_stripped_prefix(touching_boxes, backend):
     """Extracts the volume numbers and material ids from a dagmc file and
     checks the contents match the expected contents"""
@@ -34,7 +34,7 @@ def test_volume_and_material_extraction_without_stripped_prefix(touching_boxes, 
     assert dict_of_vol_and_mats == touching_boxes['volumes_and_materials_with_prefix']
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_volume_and_material_extraction_remove_prefix(touching_boxes, backend):
     """Extracts the volume numbers and material ids from a dagmc file and
     checks the contents match the expected contents"""
@@ -47,7 +47,7 @@ def test_volume_and_material_extraction_remove_prefix(touching_boxes, backend):
     assert dict_of_vol_and_mats == touching_boxes['volumes_and_materials']
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_volume_extraction(touching_boxes, backend):
     """Extracts the volume ids from a dagmc file and checks the contents
     match the expected contents"""
@@ -60,7 +60,7 @@ def test_volume_extraction(touching_boxes, backend):
     assert volumes == touching_boxes['volumes']
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_material_extraction_no_remove_prefix(touching_boxes, backend):
     """Extracts the materials tags from a dagmc file and checks the
     contents match the expected contents"""
@@ -74,7 +74,7 @@ def test_material_extraction_no_remove_prefix(touching_boxes, backend):
     assert materials == touching_boxes['materials_with_prefix']
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_material_extraction_remove_prefix(touching_boxes, backend):
     """Extracts the materials tags from a dagmc file and checks the
     contents match the expected contents"""
@@ -87,7 +87,7 @@ def test_material_extraction_remove_prefix(touching_boxes, backend):
     assert materials == touching_boxes['materials']
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_fail_with_missing_input_files(backend):
     """Calls functions without necessary input files to check if error
     handling is working"""
@@ -99,7 +99,7 @@ def test_fail_with_missing_input_files(backend):
         )
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_bounding_box(touching_boxes, backend):
     """Extracts the bounding box from a dagmc file and checks it matches
     the expected geometry bounds"""
@@ -113,7 +113,7 @@ def test_bounding_box(touching_boxes, backend):
     np.testing.assert_allclose(upper_right, touching_boxes['upper_right'], rtol=1e-5)
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_volume_sizes_by_cell_id(touching_boxes, backend):
     """Extracts the geometric volumes from a dagmc file and checks they
     match the expected cube volumes"""
@@ -131,7 +131,7 @@ def test_volume_sizes_by_cell_id(touching_boxes, backend):
         assert abs(volume_sizes[vol_id] - expected_size) / expected_size < 0.05
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_volume_sizes_by_material_name(touching_boxes, backend):
     """Extracts the geometric volumes by material name from a dagmc file"""
 
@@ -152,7 +152,7 @@ def test_volume_sizes_by_material_name(touching_boxes, backend):
         assert abs(volume_sizes[mat_name] - expected_size) / expected_size < 0.05
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_volume_sizes_by_cell_id_and_material_name(touching_boxes, backend):
     """Extracts the geometric volumes by cell ID and material name from a dagmc file"""
 
@@ -178,7 +178,7 @@ def test_volume_sizes_by_cell_id_and_material_name(touching_boxes, backend):
 # ============================================================================
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_separated_volume_and_material_extraction(separated_boxes, backend):
     """Extracts the volume numbers and material ids from separated boxes"""
 
@@ -190,7 +190,7 @@ def test_separated_volume_and_material_extraction(separated_boxes, backend):
     assert dict_of_vol_and_mats == separated_boxes['volumes_and_materials']
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_separated_volume_extraction(separated_boxes, backend):
     """Extracts the volume ids from separated boxes"""
 
@@ -202,7 +202,7 @@ def test_separated_volume_extraction(separated_boxes, backend):
     assert volumes == separated_boxes['volumes']
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_separated_material_extraction(separated_boxes, backend):
     """Extracts the materials tags from separated boxes"""
 
@@ -214,7 +214,7 @@ def test_separated_material_extraction(separated_boxes, backend):
     assert materials == separated_boxes['materials']
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_separated_bounding_box(separated_boxes, backend):
     """Extracts the bounding box from separated boxes"""
 
@@ -227,7 +227,7 @@ def test_separated_bounding_box(separated_boxes, backend):
     np.testing.assert_allclose(upper_right, separated_boxes['upper_right'], rtol=1e-5)
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_separated_volume_sizes_by_cell_id(separated_boxes, backend):
     """Extracts the geometric volumes from separated boxes and checks they
     match the expected cube volumes"""
@@ -245,7 +245,7 @@ def test_separated_volume_sizes_by_cell_id(separated_boxes, backend):
         assert abs(volume_sizes[vol_id] - expected_size) / expected_size < 0.05
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_separated_volume_sizes_by_material_name(separated_boxes, backend):
     """Extracts the geometric volumes by material name from separated boxes"""
 
@@ -266,7 +266,7 @@ def test_separated_volume_sizes_by_material_name(separated_boxes, backend):
         assert abs(volume_sizes[mat_name] - expected_size) / expected_size < 0.05
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_separated_volume_sizes_by_cell_id_and_material_name(separated_boxes, backend):
     """Extracts the geometric volumes by cell ID and material name from separated boxes"""
 
@@ -288,7 +288,7 @@ def test_separated_volume_sizes_by_cell_id_and_material_name(separated_boxes, ba
 
 
 # ============================================================================
-# Tests for h5py and pymoab backend consistency
+# Tests for h5py and pyh5m backend consistency
 # ============================================================================
 
 # All h5m test files
@@ -310,90 +310,90 @@ H5M_TEST_FILES = [
 
 
 @pytest.mark.parametrize("filename", H5M_TEST_FILES)
-def test_volume_ids_h5py_pymoab_consistency(filename):
-    """Verify h5py and pymoab backends return the same volume IDs"""
+def test_volume_ids_h5py_pyh5m_consistency(filename):
+    """Verify h5py and pyh5m backends return the same volume IDs"""
 
     h5py_volumes = di.get_volumes_from_h5m(filename, backend="h5py")
-    pymoab_volumes = di.get_volumes_from_h5m(filename, backend="pymoab")
+    pyh5m_volumes = di.get_volumes_from_h5m(filename, backend="pyh5m")
 
-    assert h5py_volumes == pymoab_volumes, \
-        f"Volume IDs differ: h5py={h5py_volumes}, pymoab={pymoab_volumes}"
+    assert h5py_volumes == pyh5m_volumes, \
+        f"Volume IDs differ: h5py={h5py_volumes}, pyh5m={pyh5m_volumes}"
 
 
 @pytest.mark.parametrize("filename", H5M_TEST_FILES)
-def test_material_tags_h5py_pymoab_consistency(filename):
-    """Verify h5py and pymoab backends return the same material tags"""
+def test_material_tags_h5py_pyh5m_consistency(filename):
+    """Verify h5py and pyh5m backends return the same material tags"""
 
     h5py_materials = di.get_materials_from_h5m(filename, backend="h5py")
-    pymoab_materials = di.get_materials_from_h5m(filename, backend="pymoab")
+    pyh5m_materials = di.get_materials_from_h5m(filename, backend="pyh5m")
 
-    assert h5py_materials == pymoab_materials, \
-        f"Material tags differ: h5py={h5py_materials}, pymoab={pymoab_materials}"
+    assert h5py_materials == pyh5m_materials, \
+        f"Material tags differ: h5py={h5py_materials}, pyh5m={pyh5m_materials}"
 
 
 @pytest.mark.parametrize("filename", H5M_TEST_FILES)
-def test_volumes_and_materials_h5py_pymoab_consistency(filename):
-    """Verify h5py and pymoab backends return the same volume-to-material mapping"""
+def test_volumes_and_materials_h5py_pyh5m_consistency(filename):
+    """Verify h5py and pyh5m backends return the same volume-to-material mapping"""
 
     h5py_mapping = di.get_volumes_and_materials_from_h5m(filename, backend="h5py")
-    pymoab_mapping = di.get_volumes_and_materials_from_h5m(filename, backend="pymoab")
+    pyh5m_mapping = di.get_volumes_and_materials_from_h5m(filename, backend="pyh5m")
 
-    assert h5py_mapping == pymoab_mapping, \
-        f"Volume-material mapping differs: h5py={h5py_mapping}, pymoab={pymoab_mapping}"
+    assert h5py_mapping == pyh5m_mapping, \
+        f"Volume-material mapping differs: h5py={h5py_mapping}, pyh5m={pyh5m_mapping}"
 
 
 @pytest.mark.parametrize("filename", H5M_TEST_FILES)
-def test_volume_sizes_h5py_pymoab_consistency(filename):
-    """Verify h5py and pymoab backends produce the same volume calculations"""
+def test_volume_sizes_h5py_pyh5m_consistency(filename):
+    """Verify h5py and pyh5m backends produce the same volume calculations"""
 
     h5py_volumes = di.get_volumes_from_h5m_by_cell_id(filename, backend="h5py")
-    pymoab_volumes = di.get_volumes_from_h5m_by_cell_id(filename, backend="pymoab")
+    pyh5m_volumes = di.get_volumes_from_h5m_by_cell_id(filename, backend="pyh5m")
 
     # Check same volume IDs are returned
-    assert set(h5py_volumes.keys()) == set(pymoab_volumes.keys()), \
-        f"Volume IDs differ: h5py={set(h5py_volumes.keys())}, pymoab={set(pymoab_volumes.keys())}"
+    assert set(h5py_volumes.keys()) == set(pyh5m_volumes.keys()), \
+        f"Volume IDs differ: h5py={set(h5py_volumes.keys())}, pyh5m={set(pyh5m_volumes.keys())}"
 
     # Check volumes match within tolerance
     for vol_id in h5py_volumes:
         h5py_vol = h5py_volumes[vol_id]
-        pymoab_vol = pymoab_volumes[vol_id]
+        pyh5m_vol = pyh5m_volumes[vol_id]
 
         # Use relative tolerance for non-zero volumes
-        if pymoab_vol > 1e-10:
-            rel_diff = abs(h5py_vol - pymoab_vol) / pymoab_vol
+        if pyh5m_vol > 1e-10:
+            rel_diff = abs(h5py_vol - pyh5m_vol) / pyh5m_vol
             assert rel_diff < 0.01, \
-                f"Volume {vol_id} differs: h5py={h5py_vol}, pymoab={pymoab_vol}, rel_diff={rel_diff}"
+                f"Volume {vol_id} differs: h5py={h5py_vol}, pyh5m={pyh5m_vol}, rel_diff={rel_diff}"
         else:
             # For near-zero volumes, use absolute tolerance
-            assert abs(h5py_vol - pymoab_vol) < 1e-6, \
-                f"Volume {vol_id} differs: h5py={h5py_vol}, pymoab={pymoab_vol}"
+            assert abs(h5py_vol - pyh5m_vol) < 1e-6, \
+                f"Volume {vol_id} differs: h5py={h5py_vol}, pyh5m={pyh5m_vol}"
 
 
 @pytest.mark.parametrize("filename", H5M_TEST_FILES)
-def test_volume_sizes_by_material_h5py_pymoab_consistency(filename):
-    """Verify h5py and pymoab backends produce the same volume calculations by material"""
+def test_volume_sizes_by_material_h5py_pyh5m_consistency(filename):
+    """Verify h5py and pyh5m backends produce the same volume calculations by material"""
 
     h5py_volumes = di.get_volumes_from_h5m_by_material_name(filename, backend="h5py")
-    pymoab_volumes = di.get_volumes_from_h5m_by_material_name(filename, backend="pymoab")
+    pyh5m_volumes = di.get_volumes_from_h5m_by_material_name(filename, backend="pyh5m")
 
     # Check same material names are returned
-    assert set(h5py_volumes.keys()) == set(pymoab_volumes.keys()), \
-        f"Material names differ: h5py={set(h5py_volumes.keys())}, pymoab={set(pymoab_volumes.keys())}"
+    assert set(h5py_volumes.keys()) == set(pyh5m_volumes.keys()), \
+        f"Material names differ: h5py={set(h5py_volumes.keys())}, pyh5m={set(pyh5m_volumes.keys())}"
 
     # Check volumes match within tolerance
     for mat_name in h5py_volumes:
         h5py_vol = h5py_volumes[mat_name]
-        pymoab_vol = pymoab_volumes[mat_name]
+        pyh5m_vol = pyh5m_volumes[mat_name]
 
         # Use relative tolerance for non-zero volumes
-        if pymoab_vol > 1e-10:
-            rel_diff = abs(h5py_vol - pymoab_vol) / pymoab_vol
+        if pyh5m_vol > 1e-10:
+            rel_diff = abs(h5py_vol - pyh5m_vol) / pyh5m_vol
             assert rel_diff < 0.01, \
-                f"Material '{mat_name}' differs: h5py={h5py_vol}, pymoab={pymoab_vol}, rel_diff={rel_diff}"
+                f"Material '{mat_name}' differs: h5py={h5py_vol}, pyh5m={pyh5m_vol}, rel_diff={rel_diff}"
         else:
             # For near-zero volumes, use absolute tolerance
-            assert abs(h5py_vol - pymoab_vol) < 1e-6, \
-                f"Material '{mat_name}' differs: h5py={h5py_vol}, pymoab={pymoab_vol}"
+            assert abs(h5py_vol - pyh5m_vol) < 1e-6, \
+                f"Material '{mat_name}' differs: h5py={h5py_vol}, pyh5m={pyh5m_vol}"
 
 
 # ============================================================================
@@ -402,7 +402,7 @@ def test_volume_sizes_by_material_h5py_pymoab_consistency(filename):
 
 
 @requires_openmc
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_set_openmc_material_volumes_with_list(touching_boxes, backend):
     """Tests setting volumes on a list of OpenMC materials"""
     import openmc
@@ -431,7 +431,7 @@ def test_set_openmc_material_volumes_with_list(touching_boxes, backend):
 
 
 @requires_openmc
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_set_openmc_material_volumes_with_materials_object(touching_boxes, backend):
     """Tests setting volumes on an OpenMC Materials collection"""
     import openmc
@@ -455,7 +455,7 @@ def test_set_openmc_material_volumes_with_materials_object(touching_boxes, backe
 
 
 @requires_openmc
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_set_openmc_material_volumes_non_matching_materials(touching_boxes, backend):
     """Tests that materials without matching names are not affected"""
     import openmc
@@ -481,7 +481,7 @@ def test_set_openmc_material_volumes_non_matching_materials(touching_boxes, back
 
 
 @requires_openmc
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_set_openmc_material_volumes_duplicate_names_error(touching_boxes, backend):
     """Tests that duplicate material names raise an error"""
     import openmc
@@ -501,7 +501,7 @@ def test_set_openmc_material_volumes_duplicate_names_error(touching_boxes, backe
 
 
 @requires_openmc
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_set_openmc_material_volumes_file_not_found(backend):
     """Tests that missing file raises FileNotFoundError"""
     import openmc
@@ -518,7 +518,7 @@ def test_set_openmc_material_volumes_file_not_found(backend):
 
 
 @requires_openmc
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_set_openmc_material_volumes_with_none_names(touching_boxes, backend):
     """Tests that materials with None names are ignored without error"""
     import openmc
@@ -692,7 +692,7 @@ def test_volume_sizes_openmc_stochastic_consistency(filename, tmp_path):
 # ============================================================================
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_triangle_conn_and_coords_basic(touching_boxes, backend):
     """Test that triangle connectivity and coordinates are returned for each volume"""
 
@@ -725,7 +725,7 @@ def test_triangle_conn_and_coords_basic(touching_boxes, backend):
         assert len(connectivity) >= 12
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_triangle_conn_and_coords_separated_boxes(separated_boxes, backend):
     """Test triangle connectivity and coordinates for separated boxes geometry"""
 
@@ -751,7 +751,7 @@ def test_triangle_conn_and_coords_separated_boxes(separated_boxes, backend):
         assert connectivity.max() < len(coordinates)
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_triangle_conn_and_coords_file_not_found(backend):
     """Test that missing file raises FileNotFoundError"""
 
@@ -763,33 +763,33 @@ def test_triangle_conn_and_coords_file_not_found(backend):
 
 
 @pytest.mark.parametrize("filename", H5M_TEST_FILES)
-def test_triangle_conn_and_coords_h5py_pymoab_consistency(filename):
-    """Verify h5py and pymoab backends return equivalent triangle data"""
+def test_triangle_conn_and_coords_h5py_pyh5m_consistency(filename):
+    """Verify h5py and pyh5m backends return equivalent triangle data"""
 
     h5py_data = di.get_triangle_conn_and_coords_by_volume(filename, backend="h5py")
-    pymoab_data = di.get_triangle_conn_and_coords_by_volume(filename, backend="pymoab")
+    pyh5m_data = di.get_triangle_conn_and_coords_by_volume(filename, backend="pyh5m")
 
     # Same volume IDs should be returned
-    assert set(h5py_data.keys()) == set(pymoab_data.keys()), \
-        f"Volume IDs differ: h5py={set(h5py_data.keys())}, pymoab={set(pymoab_data.keys())}"
+    assert set(h5py_data.keys()) == set(pyh5m_data.keys()), \
+        f"Volume IDs differ: h5py={set(h5py_data.keys())}, pyh5m={set(pyh5m_data.keys())}"
 
     for vol_id in h5py_data:
         h5py_conn, h5py_coords = h5py_data[vol_id]
-        pymoab_conn, pymoab_coords = pymoab_data[vol_id]
+        pyh5m_conn, pyh5m_coords = pyh5m_data[vol_id]
 
         # Same number of triangles
-        assert len(h5py_conn) == len(pymoab_conn), \
-            f"Volume {vol_id}: triangle count differs - h5py={len(h5py_conn)}, pymoab={len(pymoab_conn)}"
+        assert len(h5py_conn) == len(pyh5m_conn), \
+            f"Volume {vol_id}: triangle count differs - h5py={len(h5py_conn)}, pyh5m={len(pyh5m_conn)}"
 
         # Same number of unique vertices
-        assert len(h5py_coords) == len(pymoab_coords), \
-            f"Volume {vol_id}: vertex count differs - h5py={len(h5py_coords)}, pymoab={len(pymoab_coords)}"
+        assert len(h5py_coords) == len(pyh5m_coords), \
+            f"Volume {vol_id}: vertex count differs - h5py={len(h5py_coords)}, pyh5m={len(pyh5m_coords)}"
 
         # Coordinates should be the same (may be in different order)
         # Sort coordinates for comparison
         h5py_sorted = np.sort(h5py_coords, axis=0)
-        pymoab_sorted = np.sort(pymoab_coords, axis=0)
-        np.testing.assert_allclose(h5py_sorted, pymoab_sorted, rtol=1e-10, atol=1e-10,
+        pyh5m_sorted = np.sort(pyh5m_coords, axis=0)
+        np.testing.assert_allclose(h5py_sorted, pyh5m_sorted, rtol=1e-10, atol=1e-10,
             err_msg=f"Volume {vol_id}: coordinates differ")
 
 
@@ -852,7 +852,7 @@ def test_triangle_conn_and_coords_pydagmc_consistency(filename):
             err_msg=f"Volume {vol_id}: triangle geometry differs from pydagmc")
 
 
-@pytest.mark.parametrize("backend", ["h5py", "pymoab"])
+@pytest.mark.parametrize("backend", ["h5py", "pyh5m"])
 def test_triangle_conn_and_coords_mesh_validity(touching_boxes, backend):
     """Test that the returned mesh data can be used to create valid PyVista meshes"""
 

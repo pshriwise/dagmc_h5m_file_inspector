@@ -7,6 +7,16 @@ import numpy as np
 
 
 RANGE_COMPRESSED_FLAG = 0x8
+Backend = Literal["h5py", "pyh5m", "pymoab"]
+
+
+def _normalize_backend(backend: str) -> Literal["h5py", "pyh5m"]:
+    """Normalize backend values, mapping legacy 'pymoab' to 'pyh5m'."""
+    if backend == "pymoab":
+        return "pyh5m"
+    if backend not in ("h5py", "pyh5m"):
+        raise ValueError(f"Unsupported backend '{backend}'. Use 'h5py' or 'pyh5m'.")
+    return backend
 
 
 @dataclass(frozen=True)
@@ -492,57 +502,56 @@ def _get_volumes_sizes_h5py(filename: str) -> dict:
 
 
 # ============================================================================
-# pymoab backend implementation
+# pyh5m backend implementation
 # ============================================================================
 
 
-def _check_pymoab_available():
-    """Check if pymoab is available and raise ImportError if not."""
+def _check_pyh5m_available():
+    """Check if pyh5m is available and raise ImportError if not."""
     try:
-        import pymoab  # noqa: F401
+        from pyh5m import core  # noqa: F401
     except ImportError:
         raise ImportError(
-            "pymoab is not installed. Install it to use backend='pymoab', "
+            "pyh5m is not installed. Install it to use backend='pyh5m', "
             "or use the default h5py backend."
         )
 
 
 def _load_moab_file(filename: str):
-    """Load a DAGMC h5m file into a pymoab Core object."""
-    import pymoab as mb
-    from pymoab import core
+    """Load a DAGMC h5m file into a pyh5m Core object."""
+    from pyh5m import core
 
     moab_core = core.Core()
     moab_core.load_file(filename)
     return moab_core
 
 
-def _get_groups_pymoab(mbcore):
-    """Get group entities using pymoab."""
-    import pymoab as mb
+def _get_groups_pyh5m(mbcore):
+    """Get group entities using pyh5m."""
+    from pyh5m import types
 
-    category_tag = mbcore.tag_get_handle(mb.types.CATEGORY_TAG_NAME)
+    category_tag = mbcore.tag_get_handle(types.CATEGORY_TAG_NAME)
     group_category = ["Group"]
     group_ents = mbcore.get_entities_by_type_and_tag(
-        0, mb.types.MBENTITYSET, category_tag, group_category
+        0, types.MBENTITYSET, category_tag, group_category
     )
     return group_ents
 
 
-def _get_volumes_pymoab(filename: str) -> List[int]:
-    """Get volume IDs using pymoab backend."""
-    import pymoab as mb
+def _get_volumes_pyh5m(filename: str) -> List[int]:
+    """Get volume IDs using pyh5m backend."""
+    from pyh5m import types
 
     mbcore = _load_moab_file(filename)
-    group_ents = _get_groups_pymoab(mbcore)
-    name_tag = mbcore.tag_get_handle(mb.types.NAME_TAG_NAME)
-    id_tag = mbcore.tag_get_handle(mb.types.GLOBAL_ID_TAG_NAME)
+    group_ents = _get_groups_pyh5m(mbcore)
+    name_tag = mbcore.tag_get_handle(types.NAME_TAG_NAME)
+    id_tag = mbcore.tag_get_handle(types.GLOBAL_ID_TAG_NAME)
     ids = []
 
     for group_ent in group_ents:
         group_name = mbcore.tag_get_data(name_tag, group_ent)[0][0]
         if group_name.startswith("mat:"):
-            vols = mbcore.get_entities_by_type(group_ent, mb.types.MBENTITYSET)
+            vols = mbcore.get_entities_by_type(group_ent, types.MBENTITYSET)
             for vol in vols:
                 id = mbcore.tag_get_data(id_tag, vol)[0][0]
                 ids.append(id.item())
@@ -550,13 +559,13 @@ def _get_volumes_pymoab(filename: str) -> List[int]:
     return sorted(set(list(ids)))
 
 
-def _get_materials_pymoab(filename: str, remove_prefix: bool) -> List[str]:
-    """Get material names using pymoab backend."""
-    import pymoab as mb
+def _get_materials_pyh5m(filename: str, remove_prefix: bool) -> List[str]:
+    """Get material names using pyh5m backend."""
+    from pyh5m import types
 
     mbcore = _load_moab_file(filename)
-    group_ents = _get_groups_pymoab(mbcore)
-    name_tag = mbcore.tag_get_handle(mb.types.NAME_TAG_NAME)
+    group_ents = _get_groups_pyh5m(mbcore)
+    name_tag = mbcore.tag_get_handle(types.NAME_TAG_NAME)
 
     materials_list = []
     for group_ent in group_ents:
@@ -570,20 +579,20 @@ def _get_materials_pymoab(filename: str, remove_prefix: bool) -> List[str]:
     return sorted(set(materials_list))
 
 
-def _get_volumes_and_materials_pymoab(filename: str, remove_prefix: bool) -> dict:
-    """Get volume-to-material mapping using pymoab backend."""
-    import pymoab as mb
+def _get_volumes_and_materials_pyh5m(filename: str, remove_prefix: bool) -> dict:
+    """Get volume-to-material mapping using pyh5m backend."""
+    from pyh5m import types
 
     mbcore = _load_moab_file(filename)
-    group_ents = _get_groups_pymoab(mbcore)
-    name_tag = mbcore.tag_get_handle(mb.types.NAME_TAG_NAME)
-    id_tag = mbcore.tag_get_handle(mb.types.GLOBAL_ID_TAG_NAME)
+    group_ents = _get_groups_pyh5m(mbcore)
+    name_tag = mbcore.tag_get_handle(types.NAME_TAG_NAME)
+    id_tag = mbcore.tag_get_handle(types.GLOBAL_ID_TAG_NAME)
     vol_mat = {}
 
     for group_ent in group_ents:
         group_name = mbcore.tag_get_data(name_tag, group_ent)[0][0]
         if group_name.startswith("mat:"):
-            vols = mbcore.get_entities_by_type(group_ent, mb.types.MBENTITYSET)
+            vols = mbcore.get_entities_by_type(group_ent, types.MBENTITYSET)
             for vol in vols:
                 id = mbcore.tag_get_data(id_tag, vol)[0][0].item()
                 if remove_prefix:
@@ -594,13 +603,13 @@ def _get_volumes_and_materials_pymoab(filename: str, remove_prefix: bool) -> dic
     return vol_mat
 
 
-def _get_bounding_box_pymoab(filename: str) -> Tuple[np.ndarray, np.ndarray]:
-    """Get bounding box using pymoab backend."""
-    import pymoab as mb
+def _get_bounding_box_pyh5m(filename: str) -> Tuple[np.ndarray, np.ndarray]:
+    """Get bounding box using pyh5m backend."""
+    from pyh5m import types
 
     mbcore = _load_moab_file(filename)
     # Get all vertices
-    vertices = mbcore.get_entities_by_type(0, mb.types.MBVERTEX)
+    vertices = mbcore.get_entities_by_type(0, types.MBVERTEX)
     coords = mbcore.get_coords(vertices)
     coords = coords.reshape(-1, 3)
 
@@ -719,24 +728,23 @@ def _get_triangle_conn_and_coords_h5py(filename: str) -> Dict[int, Tuple[np.ndar
         return result
 
 
-def _get_triangle_conn_and_coords_pymoab(filename: str) -> Dict[int, Tuple[np.ndarray, np.ndarray]]:
-    """Get triangle connectivity and coordinates for each volume using pymoab backend.
+def _get_triangle_conn_and_coords_pyh5m(filename: str) -> Dict[int, Tuple[np.ndarray, np.ndarray]]:
+    """Get triangle connectivity and coordinates for each volume using pyh5m backend.
 
     Returns a dictionary mapping volume IDs to tuples of (connectivity, coordinates)
     where connectivity is an Mx3 array of vertex indices and coordinates is an Nx3
     array of 3D points. The connectivity indices are 0-based relative to the
     coordinates array for that volume.
     """
-    import pymoab as mb
-    from pymoab import types
+    from pyh5m import types
 
     mbcore = _load_moab_file(filename)
-    category_tag = mbcore.tag_get_handle(mb.types.CATEGORY_TAG_NAME)
-    id_tag = mbcore.tag_get_handle(mb.types.GLOBAL_ID_TAG_NAME)
+    category_tag = mbcore.tag_get_handle(types.CATEGORY_TAG_NAME)
+    id_tag = mbcore.tag_get_handle(types.GLOBAL_ID_TAG_NAME)
 
     # Get all volumes
     volume_ents = mbcore.get_entities_by_type_and_tag(
-        0, mb.types.MBENTITYSET, category_tag, ["Volume"]
+        0, types.MBENTITYSET, category_tag, ["Volume"]
     )
 
     result: Dict[int, Tuple[np.ndarray, np.ndarray]] = {}
@@ -752,7 +760,7 @@ def _get_triangle_conn_and_coords_pymoab(filename: str) -> Dict[int, Tuple[np.nd
         all_tris_conn = []
 
         for surf in surfaces:
-            tris = mbcore.get_entities_by_type(surf, mb.types.MBTRI)
+            tris = mbcore.get_entities_by_type(surf, types.MBTRI)
             for tri in tris:
                 conn = mbcore.get_connectivity(tri)
                 all_verts.update(conn)
@@ -783,18 +791,17 @@ def _get_triangle_conn_and_coords_pymoab(filename: str) -> Dict[int, Tuple[np.nd
     return result
 
 
-def _get_volumes_sizes_pymoab(filename: str) -> dict:
-    """Get geometric volume sizes for each volume ID using pymoab backend.
+def _get_volumes_sizes_pyh5m(filename: str) -> dict:
+    """Get geometric volume sizes for each volume ID using pyh5m backend.
 
     Uses GEOM_SENSE_2 tag to determine surface orientation relative to each
     volume, enabling correct signed volume calculation for nested geometries.
     """
-    import pymoab as mb
-    from pymoab import types
+    from pyh5m import types
 
     mbcore = _load_moab_file(filename)
-    category_tag = mbcore.tag_get_handle(mb.types.CATEGORY_TAG_NAME)
-    id_tag = mbcore.tag_get_handle(mb.types.GLOBAL_ID_TAG_NAME)
+    category_tag = mbcore.tag_get_handle(types.CATEGORY_TAG_NAME)
+    id_tag = mbcore.tag_get_handle(types.GLOBAL_ID_TAG_NAME)
 
     # Get the GEOM_SENSE_2 tag - this stores [forward_vol, reverse_vol] for each surface
     try:
@@ -804,7 +811,7 @@ def _get_volumes_sizes_pymoab(filename: str) -> dict:
 
     # Get all volumes
     volume_ents = mbcore.get_entities_by_type_and_tag(
-        0, mb.types.MBENTITYSET, category_tag, ["Volume"]
+        0, types.MBENTITYSET, category_tag, ["Volume"]
     )
 
     volume_sizes = {}
@@ -835,7 +842,7 @@ def _get_volumes_sizes_pymoab(filename: str) -> dict:
                     pass  # Tag not set for this surface, use default sign
 
             # Get triangles in this surface
-            tris = mbcore.get_entities_by_type(surf, mb.types.MBTRI)
+            tris = mbcore.get_entities_by_type(surf, types.MBTRI)
 
             if not tris:
                 continue
@@ -880,13 +887,13 @@ def _get_volumes_sizes_pymoab(filename: str) -> dict:
 
 def get_volumes_from_h5m(
     filename: str,
-    backend: Literal["h5py", "pymoab"] = "h5py",
+    backend: Backend = "h5py",
 ) -> List[int]:
     """Reads in a DAGMC h5m file and finds the volume ids.
 
     Arguments:
         filename: the filename of the DAGMC h5m file
-        backend: the backend to use for reading the file ("h5py" or "pymoab")
+        backend: the backend to use for reading the file ("h5py" or "pyh5m")
 
     Returns:
         A list of volume ids
@@ -894,24 +901,24 @@ def get_volumes_from_h5m(
     if not Path(filename).is_file():
         raise FileNotFoundError(f"filename provided ({filename}) does not exist")
 
-    if backend == "pymoab":
-        _check_pymoab_available()
-        return _get_volumes_pymoab(filename)
-    else:
-        return _get_volumes_h5py(filename)
+    backend = _normalize_backend(backend)
+    if backend == "pyh5m":
+        _check_pyh5m_available()
+        return _get_volumes_pyh5m(filename)
+    return _get_volumes_h5py(filename)
 
 
 def get_materials_from_h5m(
     filename: str,
     remove_prefix: Optional[bool] = True,
-    backend: Literal["h5py", "pymoab"] = "h5py",
+    backend: Backend = "h5py",
 ) -> List[str]:
     """Reads in a DAGMC h5m file and finds the material tags.
 
     Arguments:
         filename: the filename of the DAGMC h5m file
         remove_prefix: remove the mat: prefix from the material tag or not
-        backend: the backend to use for reading the file ("h5py" or "pymoab")
+        backend: the backend to use for reading the file ("h5py" or "pyh5m")
 
     Returns:
         A list of material tags
@@ -919,17 +926,17 @@ def get_materials_from_h5m(
     if not Path(filename).is_file():
         raise FileNotFoundError(f"filename provided ({filename}) does not exist")
 
-    if backend == "pymoab":
-        _check_pymoab_available()
-        return _get_materials_pymoab(filename, remove_prefix)
-    else:
-        return _get_materials_h5py(filename, remove_prefix)
+    backend = _normalize_backend(backend)
+    if backend == "pyh5m":
+        _check_pyh5m_available()
+        return _get_materials_pyh5m(filename, remove_prefix)
+    return _get_materials_h5py(filename, remove_prefix)
 
 
 def get_volumes_and_materials_from_h5m(
     filename: str,
     remove_prefix: Optional[bool] = True,
-    backend: Literal["h5py", "pymoab"] = "h5py",
+    backend: Backend = "h5py",
 ) -> dict:
     """Reads in a DAGMC h5m file and finds the volume ids with their
     associated material tags.
@@ -937,7 +944,7 @@ def get_volumes_and_materials_from_h5m(
     Arguments:
         filename: the filename of the DAGMC h5m file
         remove_prefix: remove the mat: prefix from the material tag or not
-        backend: the backend to use for reading the file ("h5py" or "pymoab")
+        backend: the backend to use for reading the file ("h5py" or "pyh5m")
 
     Returns:
         A dictionary of volume ids and material tags
@@ -945,22 +952,22 @@ def get_volumes_and_materials_from_h5m(
     if not Path(filename).is_file():
         raise FileNotFoundError(f"filename provided ({filename}) does not exist")
 
-    if backend == "pymoab":
-        _check_pymoab_available()
-        return _get_volumes_and_materials_pymoab(filename, remove_prefix)
-    else:
-        return _get_volumes_and_materials_h5py(filename, remove_prefix)
+    backend = _normalize_backend(backend)
+    if backend == "pyh5m":
+        _check_pyh5m_available()
+        return _get_volumes_and_materials_pyh5m(filename, remove_prefix)
+    return _get_volumes_and_materials_h5py(filename, remove_prefix)
 
 
 def get_bounding_box_from_h5m(
     filename: str,
-    backend: Literal["h5py", "pymoab"] = "h5py",
+    backend: Backend = "h5py",
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Reads in a DAGMC h5m file and returns the axis-aligned bounding box.
 
     Arguments:
         filename: the filename of the DAGMC h5m file
-        backend: the backend to use for reading the file ("h5py" or "pymoab")
+        backend: the backend to use for reading the file ("h5py" or "pyh5m")
 
     Returns:
         A tuple of (lower_left, upper_right) numpy arrays representing
@@ -969,23 +976,23 @@ def get_bounding_box_from_h5m(
     if not Path(filename).is_file():
         raise FileNotFoundError(f"filename provided ({filename}) does not exist")
 
-    if backend == "pymoab":
-        _check_pymoab_available()
-        return _get_bounding_box_pymoab(filename)
-    else:
-        return _get_bounding_box_h5py(filename)
+    backend = _normalize_backend(backend)
+    if backend == "pyh5m":
+        _check_pyh5m_available()
+        return _get_bounding_box_pyh5m(filename)
+    return _get_bounding_box_h5py(filename)
 
 
 def get_volumes_from_h5m_by_cell_id(
     filename: str,
-    backend: Literal["h5py", "pymoab"] = "h5py",
+    backend: Backend = "h5py",
 ) -> dict:
     """Reads in a DAGMC h5m file and calculates the geometric volume
     (size) of each volume entity.
 
     Arguments:
         filename: the filename of the DAGMC h5m file
-        backend: the backend to use for reading the file ("h5py" or "pymoab")
+        backend: the backend to use for reading the file ("h5py" or "pyh5m")
 
     Returns:
         A dictionary mapping volume IDs (cell IDs) to their geometric volumes (sizes)
@@ -993,23 +1000,23 @@ def get_volumes_from_h5m_by_cell_id(
     if not Path(filename).is_file():
         raise FileNotFoundError(f"filename provided ({filename}) does not exist")
 
-    if backend == "pymoab":
-        _check_pymoab_available()
-        return _get_volumes_sizes_pymoab(filename)
-    else:
-        return _get_volumes_sizes_h5py(filename)
+    backend = _normalize_backend(backend)
+    if backend == "pyh5m":
+        _check_pyh5m_available()
+        return _get_volumes_sizes_pyh5m(filename)
+    return _get_volumes_sizes_h5py(filename)
 
 
 def get_volumes_from_h5m_by_material_name(
     filename: str,
-    backend: Literal["h5py", "pymoab"] = "h5py",
+    backend: Backend = "h5py",
 ) -> Dict[str, float]:
     """Reads in a DAGMC h5m file and calculates the geometric volume
     for each material, aggregating volumes from all cells with the same material.
 
     Arguments:
         filename: the filename of the DAGMC h5m file
-        backend: the backend to use for reading the file ("h5py" or "pymoab")
+        backend: the backend to use for reading the file ("h5py" or "pyh5m")
 
     Returns:
         A dictionary mapping material names to their total geometric volumes.
@@ -1041,14 +1048,14 @@ def get_volumes_from_h5m_by_material_name(
 
 def get_volumes_from_h5m_by_cell_id_and_material_name(
     filename: str,
-    backend: Literal["h5py", "pymoab"] = "h5py",
+    backend: Backend = "h5py",
 ) -> Dict[Tuple[int, str], float]:
     """Reads in a DAGMC h5m file and calculates the geometric volume
     for each cell, returning results keyed by both cell ID and material name.
 
     Arguments:
         filename: the filename of the DAGMC h5m file
-        backend: the backend to use for reading the file ("h5py" or "pymoab")
+        backend: the backend to use for reading the file ("h5py" or "pyh5m")
 
     Returns:
         A dictionary mapping (cell_id, material_name) tuples to their geometric volumes.
@@ -1078,7 +1085,7 @@ def get_volumes_from_h5m_by_cell_id_and_material_name(
 def set_openmc_material_volumes_from_h5m(
     materials: Union[List, "openmc.Materials"],
     filename: str,
-    backend: Literal["h5py", "pymoab"] = "h5py",
+    backend: Backend = "h5py",
 ) -> None:
     """Sets the volume attribute on OpenMC Material objects based on DAGMC geometry.
 
@@ -1093,8 +1100,8 @@ def set_openmc_material_volumes_from_h5m(
         materials: A list of openmc.Material objects or an openmc.Materials
             collection. Materials are matched by their `name` attribute.
         filename: The filename of the DAGMC h5m file.
-        backend: The backend to use for reading the file ("h5py" or "pymoab").
-            Note: "pymoab" backend is required for accurate volume calculations.
+        backend: The backend to use for reading the file ("h5py" or "pyh5m").
+            Note: "pyh5m" backend is required for accurate volume calculations.
 
     Raises:
         FileNotFoundError: If the DAGMC file does not exist.
@@ -1139,7 +1146,7 @@ def set_openmc_material_volumes_from_h5m(
 def convert_h5m_to_vtkhdf(
     h5m_filename: str,
     vtkhdf_filename: str = "",
-    backend: Literal["h5py", "pymoab"] = "h5py",
+    backend: Backend = "h5py",
 ) -> str:
     """Convert a DAGMC h5m file to a VTKHDF file for visualization in ParaView.
 
@@ -1151,7 +1158,7 @@ def convert_h5m_to_vtkhdf(
         h5m_filename: path to the input DAGMC h5m file
         vtkhdf_filename: path for the output vtkhdf file. If empty string,
             uses the same name as h5m_filename with a .vtkhdf extension.
-        backend: backend for reading the h5m file ("h5py" or "pymoab")
+        backend: backend for reading the h5m file ("h5py" or "pyh5m")
 
     Returns:
         The path to the written vtkhdf file.
@@ -1284,7 +1291,7 @@ def _write_vtkhdf(
 
 def get_triangle_conn_and_coords_by_volume(
     filename: str,
-    backend: Literal["h5py", "pymoab"] = "h5py",
+    backend: Backend = "h5py",
 ) -> Dict[int, Tuple[np.ndarray, np.ndarray]]:
     """Reads a DAGMC h5m file and extracts triangle connectivity and coordinates
     for each volume.
@@ -1294,7 +1301,7 @@ def get_triangle_conn_and_coords_by_volume(
 
     Arguments:
         filename: the filename of the DAGMC h5m file
-        backend: the backend to use for reading the file ("h5py" or "pymoab")
+        backend: the backend to use for reading the file ("h5py" or "pyh5m")
 
     Returns:
         A dictionary mapping volume IDs to tuples of (connectivity, coordinates):
@@ -1312,8 +1319,8 @@ def get_triangle_conn_and_coords_by_volume(
     if not Path(filename).is_file():
         raise FileNotFoundError(f"filename provided ({filename}) does not exist")
 
-    if backend == "pymoab":
-        _check_pymoab_available()
-        return _get_triangle_conn_and_coords_pymoab(filename)
-    else:
-        return _get_triangle_conn_and_coords_h5py(filename)
+    backend = _normalize_backend(backend)
+    if backend == "pyh5m":
+        _check_pyh5m_available()
+        return _get_triangle_conn_and_coords_pyh5m(filename)
+    return _get_triangle_conn_and_coords_h5py(filename)

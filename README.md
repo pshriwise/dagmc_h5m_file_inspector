@@ -20,8 +20,12 @@ material tags, bounding boxes, and geometric volumes.
 pip install dagmc-h5m-file-inspector
 ```
 
-The package uses h5py as the default backend. Optionally, pymoab can be used
+The package uses h5py as the default backend. Optionally, pyh5m can be used
 as an alternative backend if installed.
+
+```bash
+pip install dagmc-h5m-file-inspector[pyh5m]
+```
 
 
 # Python API Usage
@@ -162,15 +166,15 @@ di.convert_h5m_to_vtkhdf(h5m_filename='dagmc.h5m', vtkhdf_filename= 'dagmc.vtkhd
 
 
 
-## Using the pymoab backend
+## Using the pyh5m backend
 
 All functions support an optional `backend` parameter. The default is `"h5py"`,
-but `"pymoab"` can be used if pymoab is installed:
+but `"pyh5m"` can be used if pyh5m is installed:
 
 ```python
 import dagmc_h5m_file_inspector as di
 
-di.get_volumes_from_h5m("dagmc.h5m", backend="pymoab")
+di.get_volumes_from_h5m("dagmc.h5m", backend="pyh5m")
 
 >>> [1, 2]
 ```
